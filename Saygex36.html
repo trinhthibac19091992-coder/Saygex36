@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAYGEX36 - PRO CASINO</title>
+    <style>
+        :root { 
+            --gold: #ffcf33; --danger: #ff4d4d; --cyan: #00f2ff; 
+            --bank: #00ff88; --bg: #08080c; --card-bg: #12121c; --mod: #bc4eff; 
+        }
+        
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: #fff; margin: 0; padding: 10px; display: flex; justify-content: center; }
+        .app { width: 100%; max-width: 420px; position: relative; }
+
+        /* LOGO */
+        .logo { text-align: center; padding: 15px 0; }
+        .logo h1 { margin: 0; font-size: 26px; background: linear-gradient(to bottom, #fff, var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        /* NOTIFICATION */
+        #noti-box { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); width: 85%; z-index: 9999; pointer-events: none; }
+        .noti { background: rgba(0,0,0,0.9); border-left: 4px solid var(--gold); padding: 12px; border-radius: 8px; margin-bottom: 5px; animation: slideIn 0.3s; font-size: 12px; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* PLAYER CARDS */
+        .p-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .p-card { background: var(--card-bg); padding: 12px; border-radius: 15px; border: 1px solid #222; text-align: center; }
+        .p-card.active { border-color: var(--gold); box-shadow: 0 0 10px rgba(255,207,51,0.2); }
+        .p-card b { display: block; font-size: 18px; color: var(--gold); }
+
+        /* NAV */
+        .nav { display: flex; gap: 4px; margin-bottom: 15px; background: var(--card-bg); padding: 5px; border-radius: 12px; }
+        .nav-btn { flex: 1; padding: 10px 5px; border: none; background: transparent; color: #555; border-radius: 8px; font-weight: bold; font-size: 10px; cursor: pointer; }
+        .nav-btn.active { background: #1e1e2e; color: #fff; }
+
+        .stage { background: var(--card-bg); border-radius: 20px; padding: 20px; min-height: 400px; display: none; }
+        .stage.active { display: block; }
+
+        /* TÀI XỈU SPECIAL - RANDOM EFFECT */
+        .dice-container { height: 100px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+        .dice-box { display: flex; justify-content: center; gap: 10px; font-size: 60px; text-shadow: 0 0 20px var(--cyan); transition: 0.1s; }
+        .rolling { animation: shake 0.1s infinite; opacity: 0.7; }
+        @keyframes shake {
+            0% { transform: translate(2px, 1px) rotate(0deg); }
+            50% { transform: translate(-1px, -2px) rotate(-1deg); }
+            100% { transform: translate(1px, 2px) rotate(1deg); }
+        }
+
+        .history-beads { display: flex; gap: 5px; justify-content: center; margin-bottom: 15px; flex-wrap: wrap; }
+        .bead { width: 22px; height: 22px; border-radius: 50%; font-size: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 1px solid rgba(255,255,255,0.1); }
+        .bead-t { background: var(--danger); color: white; }
+        .bead-x { background: var(--cyan); color: black; }
+        .bead-3 { background: #fff; color: black; }
+
+        input { width: 100%; padding: 12px; background: #000; border: 1px solid #222; color: var(--gold); border-radius: 10px; margin-bottom: 10px; text-align: center; font-size: 16px; }
+        .btn { width: 100%; padding: 14px; border-radius: 10px; border: none; font-weight: 900; cursor: pointer; text-transform: uppercase; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+
+<div id="noti-box"></div>
+
+<div class="app">
+    <div class="logo"><h1>SAYGEX36</h1></div>
+
+    <div class="p-grid">
+        <div class="p-card active" id="p1-card" onclick="setPlayer(1)">Thuận <b id="b1">10,000$</b></div>
+        <div class="p-card" id="p2-card" onclick="setPlayer(2)">Quân <b id="b2">10,000$</b></div>
+    </div>
+
+    <div class="nav">
+        <button class="nav-btn active" onclick="tab('tx', this)">TÀI XỈU</button>
+        <button class="nav-btn" onclick="tab('ott', this)">OẲN TÙ TÌ</button>
+        <button class="nav-btn" onclick="tab('ld', this)">LÔ ĐỀ</button>
+        <button class="nav-btn" style="color:var(--mod)" onclick="tab('mod', this)">MOD</button>
+    </div>
+
+    <div class="stage active" id="scr-tx">
+        <h4 style="text-align:center; color:var(--gold); margin:0">SÒNG TÀI XỈU</h4>
+        
+        <div class="dice-container">
+            <div class="dice-box" id="tx-dice">⚂⚄⚅</div>
+        </div>
+
+        <div class="history-beads" id="tx-history"></div>
+        
+        <input type="number" id="tx-amt" placeholder="Tiền cược...">
+        
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px">
+            <button id="btn-t" class="btn" style="background:var(--danger); color:white" onclick="startRoll('T')">TÀI</button>
+            <button id="btn-x" class="btn" style="background:var(--cyan); color:black" onclick="startRoll('X')">XỈU</button>
+        </div>
+    </div>
+
+    <div class="stage" id="scr-ott">
+        <input type="number" id="ott-bet" placeholder="Cược...">
+        <div style="display:flex; justify-content:space-around; margin:30px 0; font-size:50px">
+            <span onclick="ottPick(0)">✊</span><span onclick="ottPick(1)">✌️</span><span onclick="ottPick(2)">✋</span>
+        </div>
+        <button id="ott-btn" class="btn" style="background:var(--gold); display:none" onclick="ottFight()">MỞ BÁT</button>
+    </div>
+
+    <div class="stage" id="scr-ld">
+        <div id="ld-board" style="display:grid; grid-template-columns: repeat(4,1fr); gap:5px; margin-bottom:10px"></div>
+        <input type="number" id="ld-num" placeholder="Số (00-99)">
+        <input type="number" id="ld-bet" placeholder="Cược">
+        <button class="btn" style="background:var(--gold)" onclick="playLD()">QUAY SỐ</button>
+    </div>
+
+    <div class="stage" id="scr-mod">
+        <input type="password" id="mod-pin" placeholder="PIN">
+        <button class="btn" style="background:var(--mod); color:white" onclick="checkMod()">VÀO</button>
+        <div id="mod-controls" style="display:none">
+            <input type="number" id="hack-amt" placeholder="Tiền...">
+            <button class="btn" style="background:var(--mod); color:white" onclick="modExec('add')">BƠM TIỀN</button>
+            <button class="btn" style="background:var(--danger); color:white" onclick="modExec('freeze')">KHÓA ĐỊCH</button>
+            <button class="btn" style="background:#222; color:white" onclick="logoutMod()">THOÁT</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let p = {
+        1: { bal: 10000, pin: "1111", frozen: false, ott: -1 },
+        2: { bal: 10000, pin: "2222", frozen: false, ott: -1 }
+    };
+    let cur = 1, ottStep = 1, history = [], isRolling = false;
+    const dIcons = ["","⚀","⚁","⚂","⚃","⚄","⚅"];
+
+    function notify(msg, color='var(--gold)') {
+        const box = document.getElementById('noti-box');
+        const n = document.createElement('div');
+        n.className = 'noti'; n.style.borderLeftColor = color;
+        n.innerHTML = msg;
+        box.appendChild(n);
+        setTimeout(() => n.remove(), 2500);
+    }
+
+    function upd() {
+        document.getElementById('b1').innerText = Math.floor(p[1].bal).toLocaleString() + "$";
+        document.getElementById('b2').innerText = Math.floor(p[2].bal).toLocaleString() + "$";
+    }
+
+    // TÀI XỈU VỚI HIỆU ỨNG RANDOM
+    function startRoll(side) {
+        if(isRolling) return;
+        let amt = parseInt(document.getElementById('tx-amt').value);
+        if(isNaN(amt) || p[cur].bal < amt || amt <= 0) return notify("Tiền cược sai!");
+
+        isRolling = true;
+        const diceEl = document.getElementById('tx-dice');
+        diceEl.classList.add('rolling');
+
+        // Hiệu ứng nhảy số ảo trong 1 giây
+        let rollInterval = setInterval(() => {
+            let r1 = Math.floor(Math.random()*6)+1;
+            let r2 = Math.floor(Math.random()*6)+1;
+            let r3 = Math.floor(Math.random()*6)+1;
+            diceEl.innerText = dIcons[r1] + dIcons[r2] + dIcons[r3];
+        }, 80);
+
+        setTimeout(() => {
+            clearInterval(rollInterval);
+            diceEl.classList.remove('rolling');
+            finishRoll(side, amt);
+            isRolling = false;
+        }, 1000);
+    }
+
+    function finishRoll(betSide, amt) {
+        let d = [Math.floor(Math.random()*6)+1, Math.floor(Math.random()*6)+1, Math.floor(Math.random()*6)+1];
+        let sum = d[0] + d[1] + d[2];
+        let res = "";
+
+        document.getElementById('tx-dice').innerText = dIcons[d[0]]+dIcons[d[1]]+dIcons[d[2]];
+
+        if(d[0] == d[1] && d[1] == d[2]) {
+            res = "3"; // Bộ ba
+            p[cur].bal -= amt;
+            notify("BỘ BA! Nhà cái ăn hết!", 'var(--danger)');
+        } else {
+            res = sum >= 11 ? "T" : "X";
+            if(res == betSide) {
+                p[cur].bal += amt;
+                notify(`THẮNG! ${sum} điểm (${res})`, 'var(--bank)');
+            } else {
+                p[cur].bal -= amt;
+                notify(`THUA! ${sum} điểm (${res})`, 'var(--danger)');
+            }
+        }
+
+        history.unshift(res);
+        if(history.length > 12) history.pop();
+        document.getElementById('tx-history').innerHTML = history.map(h => 
+            `<div class="bead bead-${h.toLowerCase()}">${h=='3'?'!':h}</div>`
+        ).join("");
+        upd();
+    }
+
+    // Các hàm phụ
+    function setPlayer(id) { if(!p[id].frozen) { cur = id; document.getElementById('p1-card').classList.toggle('active', id==1); document.getElementById('p2-card').classList.toggle('active', id==2); upd(); logoutMod(); } }
+    function tab(id, btn) { if(!p[cur].frozen) { document.querySelectorAll('.stage').forEach(s => s.classList.remove('active')); document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active')); document.getElementById('scr-'+id).classList.add('active'); btn.classList.add('active'); } }
+    function checkMod() { if(document.getElementById('mod-pin').value === p[cur].pin) { document.getElementById('mod-controls').style.display='block'; } }
+    function logoutMod() { document.getElementById('mod-controls').style.display='none'; document.getElementById('mod-pin').value=""; }
+    function modExec(t) { 
+        if(t=='add') p[cur].bal += parseInt(document.getElementById('hack-amt').value || 0);
+        if(t=='freeze') { let ot = cur==1?2:1; p[ot].frozen=true; setTimeout(()=>p[ot].frozen=false, 15000); }
+        upd(); notify("MOD DONE!");
+    }
+    // Oẳn tù tì & Lô đề (giữ logic đơn giản để sếp dễ dùng)
+    function ottPick(v) { let b=parseInt(document.getElementById('ott-bet').value); if(b && p[cur].bal>=b) { p[ottStep].ott=v; if(ottStep==1){ottStep=2;notify("Quân chọn đi!");}else{document.getElementById('ott-btn').style.display='block';notify("Xong!");}} }
+    function ottFight() { 
+        let b=parseInt(document.getElementById('ott-bet').value); let c1=p[1].ott, c2=p[2].ott;
+        if(c1==c2) notify("Hòa"); else if((c1==0&&c2==1)||(c1==1&&c2==2)||(c1==2&&c2==0)) { p[1].bal+=b; p[2].bal-=b; notify("Thuận thắng"); } else { p[2].bal+=b; p[1].bal-=b; notify("Quân thắng"); }
+        ottStep=1; document.getElementById('ott-btn').style.display='none'; upd();
+    }
+    function playLD() { 
+        let n=document.getElementById('ld-num').value, b=parseInt(document.getElementById('ld-bet').value);
+        if(n.length==2 && p[cur].bal>=b) { p[cur].bal-=b; let res=Array.from({length:27},()=>Math.floor(Math.random()*100).toString().padStart(2,'0'));
+        document.getElementById('ld-board').innerHTML=res.map(x=>`<div style="font-size:10px;${x==n?'color:gold':''}">${x}</div>`).join("");
+        if(res.includes(n)) { p[cur].bal+=b*80; notify("TRÚNG LÔ!"); } upd(); }
+    }
+    upd();
+</script>
+</body>
+</html>
